@@ -127,9 +127,8 @@ $dashboardChart = [
   <button type="button" class="cj-nav-btn" data-tab-btn="kas" onclick="switchTab('kas')"><span>Kas &amp; Margin</span></button>
   <button type="button" class="cj-nav-btn" data-tab-btn="simulasi" onclick="switchTab('simulasi')"><span>Simulasi Bahan</span></button>
   <button type="button" class="cj-nav-btn" data-tab-btn="bundle" onclick="switchTab('bundle')"><span>Bundle &amp; Promo</span><span>{{ $bundles->count() }}</span></button>
-  <button type="button" class="cj-nav-btn" data-tab-btn="chat" onclick="switchTab('chat')"><span>Asisten AI (Chat)</span></button>
-  <button type="button" class="cj-nav-btn" data-tab-btn="usulan" onclick="switchTab('usulan')">
-    <span>Rekomendasi AI</span>
+  <button type="button" class="cj-nav-btn" data-tab-btn="chat" onclick="switchTab('chat')">
+    <span>AI Chatbot</span>
     @if($pendingCount > 0)<span class="cj-badge">{{ $pendingCount }}</span>@endif
   </button>
   @auth
@@ -163,7 +162,7 @@ $dashboardChart = [
     <button type="button" class="chip" onclick="switchTab('bahan')">Update Harga Bahan</button>
     <a class="chip" href="{{ url('cuanjujur/export/menus') }}" style="text-decoration:none;color:inherit">Export HPP Menu (CSV)</a>
     <a class="chip" href="{{ url('cuanjujur/export/cash') }}" style="text-decoration:none;color:inherit">Export Arus Kas (CSV)</a>
-    @if($pendingCount > 0)<button type="button" class="chip" onclick="switchTab('usulan')">Tinjau {{ $pendingCount }} Usulan AI</button>@endif
+    @if($pendingCount > 0)<button type="button" class="chip" onclick="switchTab('chat')">Tinjau {{ $pendingCount }} Usulan AI</button>@endif
   </div>
 
   @php
@@ -939,8 +938,13 @@ function addSimOption(sIdx) {
   <div style="font-size:.82em;margin:2px 0 4px">
   <a href="https://www.google.com/search?tbm=isch&q={{ urlencode($rec['image_query'] ?? $rec['name']) }}" target="_blank" rel="noopener">Cari foto di Google Gambar</a>
   </div>
+  @php
+    $takeawayFee = (int) ($rec['takeaway_fee'] ?? (($rec['packaging'] ?? 0) > 0 ? $rec['packaging'] : config('cuanjujur.takeaway_packaging', 1000)));
+    $takeawayPrice = (int) ($rec['takeaway_price'] ?? (($rec['price'] ?? 0) + $takeawayFee));
+  @endphp
   <div style="font-size:.9em;margin:4px 0">
   Harga saran: <strong>Rp{{ number_format($rec['price'],0,',','.') }}</strong> ·
+  Jika dibungkus (+Rp{{ number_format($takeawayFee,0,',','.') }}): <strong>Rp{{ number_format($takeawayPrice,0,',','.') }}</strong> ·
   Perkiraan modal: Rp{{ number_format($rec['estimated_cost'] ?? 0,0,',','.') }} ·
   Margin: {{ round(($rec['estimated_margin'] ?? 0)*100,1) }}%
   </div>
@@ -948,6 +952,22 @@ function addSimOption(sIdx) {
   <strong>Bahan:</strong>
   {{ collect($rec['items'] ?? [])->map(fn ($it) => $it['name'] . (!empty($it['brand']) ? ' (' . $it['brand'] . ')' : '') . ' ' . $it['qty'] . ' ' . ($it['unit'] ?? ''))->implode(', ') }}
   </div>
+  @php
+    $ownedList = $rec['owned_ingredients'] ?? [];
+    $missingList = $rec['missing_ingredients'] ?? [];
+  @endphp
+  @if(!empty($ownedList) || !empty($missingList))
+  <div style="font-size:.85em;margin:6px 0;padding:6px 10px;border-radius:6px;background:var(--surface-strong)">
+    @if(!empty($ownedList))
+    <div class="ok"><strong>Bahan yang sudah kamu miliki:</strong> {{ collect($ownedList)->pluck('label')->implode(', ') }}</div>
+    @endif
+    @if(!empty($missingList))
+    <div style="color:#b45309;margin-top:2px"><strong>Bahan yang perlu dibeli:</strong> {{ collect($missingList)->pluck('label')->implode(', ') }}</div>
+    @else
+    <div class="ok" style="margin-top:2px"><strong>Status belanja:</strong> Semua bahan sudah tersedia di daftar bahanmu.</div>
+    @endif
+  </div>
+  @endif
   @if(!empty($rec['instructions']))
   <div style="font-size:.88em;white-space:pre-wrap;margin:4px 0"><strong>Cara membuat:</strong><br>{{ $rec['instructions'] }}</div>
   @endif
@@ -965,7 +985,7 @@ function addSimOption(sIdx) {
     <div class="cj-batch-summary" style="margin-top:4px">
       Modal batch: <strong>Rp{{ number_format($be['total_cost'],0,',','.') }}</strong> ·
       Omzet kotor: Rp{{ number_format($be['gross_revenue'],0,',','.') }} ·
-      Untung bersih (setelah potongan {{ round(($be['fee_rate'] ?? 0)*100) }}%): <strong class="ok">Rp{{ number_format($be['net_profit'],0,',','.') }}</strong>
+      Untung bersih: <strong class="ok">Rp{{ number_format($be['net_profit'],0,',','.') }}</strong>
       @if(!empty($be['break_even_portions']))
       <br><small>Antisipasi balik modal: minimal terjual <strong>{{ $be['break_even_portions'] }} dari {{ $be['portions'] }} porsi</strong> agar modal belanja tertutup.</small>
       @endif
@@ -1019,11 +1039,9 @@ function addSimOption(sIdx) {
   </form>
   @endif
   </div>
-</section>
 
-{{-- 5. REKOMENDASI & JEJAK AI --}}
-<section class="cj-panel" data-tab-panel="usulan">
-  <h2 style="margin-top:0">Usulan agen</h2>
+  {{-- RIWAYAT REKOMENDASI & USULAN AI (TERPADU DI CHATBOT) --}}
+  <h3 id="riwayat-rekomendasi-ai" style="margin:18px 0 8px">Riwayat Rekomendasi &amp; Usulan AI @if($pendingCount > 0)<span class="cj-badge" style="margin-left:6px">{{ $pendingCount }} pending</span>@endif</h3>
   @forelse($proposals as $p)
   @php $d = json_decode($p->payload, true); @endphp
   <div class="card">
@@ -1031,18 +1049,18 @@ function addSimOption(sIdx) {
   {{ $p->type === 'price' ? 'harga menjadi Rp'.number_format($d['new_price'],0,',','.') : 'ganti '.$ingredients->firstWhere('id',$d['from'])?->name.' dengan '.$ingredients->firstWhere('id',$d['to'])?->name }}
   <br>Margin {{ round($p->margin_before*100,1) }}% menjadi {{ round($p->margin_after*100,1) }}%. {{ $p->reason }}
   @if($p->status === 'pending')
-  <form method="post" action="{{ url('cuanjujur/proposals/'.$p->id) }}" data-keep-tab="usulan" style="margin-top:6px">@csrf
+  <form method="post" action="{{ url('cuanjujur/proposals/'.$p->id) }}" data-keep-tab="chat" style="margin-top:6px">@csrf
   <button type="submit" name="action" value="approve">Setujui</button>
   <button type="submit" name="action" value="reject" class="cj-btn-ghost">Tolak</button></form>
   @else <br><em>{{ ['approved'=>'Disetujui','rejected'=>'Ditolak','stale'=>'Kedaluwarsa'][$p->status] }}</em> @endif
   </div>
-  @empty <p class="card">Belum ada usulan. Ubah harga bahan untuk memulai.</p>
+  @empty <p class="card">Belum ada riwayat rekomendasi/usulan AI. Tanya chatbot atau ubah harga bahan untuk memulai.</p>
   @endforelse
 
-  <h2>Jejak kerja agen</h2>
-  <div class="card">
-  <ul style="margin:0;padding-left:18px">@forelse($logs as $l)<li><code>{{ $l->tool }}</code> {{ $l->input }}</li>@empty<li>Belum ada aktivitas agen.</li>@endforelse</ul>
-  </div>
+  <details class="card" style="margin-top:10px">
+    <summary style="cursor:pointer;font-weight:700">Riwayat Aktivitas Alat AI ({{ $logs->count() }})</summary>
+    <ul style="margin:8px 0 0;padding-left:18px">@forelse($logs as $l)<li><code>{{ $l->tool }}</code> {{ $l->input }}</li>@empty<li>Belum ada aktivitas agen.</li>@endforelse</ul>
+  </details>
 </section>
 </main>
 </div>
@@ -1070,11 +1088,13 @@ document.querySelectorAll('form[data-keep-tab]').forEach((f) => {
 });
 
 (function initTab() {
-  const valid = ['dashboard', 'kasir', 'menu', 'bahan', 'kas', 'simulasi', 'bundle', 'chat', 'usulan'];
-  const hash = location.hash.replace('#', '');
-  const saved = (() => { try { return sessionStorage.getItem('cj_tab'); } catch { return ''; } })();
+  const valid = ['dashboard', 'kasir', 'menu', 'bahan', 'kas', 'simulasi', 'bundle', 'chat'];
+  const rawHash = location.hash.replace('#', '');
+  const hash = (rawHash === 'usulan' || rawHash === 'ai') ? 'chat' : rawHash;
+  const savedRaw = (() => { try { return sessionStorage.getItem('cj_tab'); } catch { return ''; } })();
+  const saved = (savedRaw === 'usulan' || savedRaw === 'ai') ? 'chat' : savedRaw;
   const fallback = @json($defaultTab);
-  const target = valid.includes(hash) ? hash : (valid.includes(saved) ? saved : fallback);
+  const target = valid.includes(hash) ? hash : (valid.includes(saved) ? saved : (valid.includes(fallback) ? fallback : 'dashboard'));
   switchTab(target);
 })();
 
@@ -1226,7 +1246,7 @@ function updateRecipeBatch(input) {
   let rec;
   try { rec = JSON.parse(box.dataset.recipe); } catch { return; }
   const n = Math.max(1, Math.min(500, parseInt(input.value, 10) || 1));
-  const fee = Number(rec.batch_estimate?.fee_rate ?? 0.2);
+  const fee = Number(rec.batch_estimate?.fee_rate ?? 0);
   const totalCost = Math.round((Number(rec.estimated_cost) || 0) * n);
   const gross = Math.round((Number(rec.price) || 0) * n);
   const netRev = Math.round(gross * (1 - fee));
@@ -1248,7 +1268,7 @@ function updateRecipeBatch(input) {
   if (sumEl) {
     sumEl.innerHTML = `Modal batch: <strong>Rp${totalCost.toLocaleString('id-ID')}</strong> · `
       + `Omzet kotor: Rp${gross.toLocaleString('id-ID')} · `
-      + `Untung bersih (setelah potongan ${Math.round(fee * 100)}%): <strong class="${netProfit >= 0 ? 'ok' : 'bad'}">Rp${netProfit.toLocaleString('id-ID')}</strong>`
+      + `Untung bersih: <strong class="${netProfit >= 0 ? 'ok' : 'bad'}">Rp${netProfit.toLocaleString('id-ID')}</strong>`
       + (bep ? `<br><small>Antisipasi balik modal: minimal terjual <strong>${bep} dari ${n} porsi</strong> agar modal belanja tertutup.</small>` : '');
   }
 }

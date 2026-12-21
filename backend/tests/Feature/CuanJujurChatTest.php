@@ -345,6 +345,7 @@ class CuanJujurChatTest extends TestCase
                                         'image_query' => 'ayam suwir pedas',
                                         'items' => [
                                             ['ingredient_id' => $ayamId, 'name' => 'Ayam', 'qty' => 120],
+                                            ['name' => 'Daun Kemangi', 'unit' => 'gram', 'unit_price' => 30, 'qty' => 15],
                                         ],
                                     ],
                                 ],
@@ -386,6 +387,11 @@ class CuanJujurChatTest extends TestCase
             ->assertDontSee('https://cdn.example.com/hoaks.jpg')
             ->assertSee('Cari foto di Google Gambar')
             ->assertSee('Ayam Suwir Pedas')
+            ->assertSee('Jika dibungkus (+Rp1.000):')
+            ->assertSee('Bahan yang sudah kamu miliki:')
+            ->assertSee('Ayam 120 gram')
+            ->assertSee('Bahan yang perlu dibeli:')
+            ->assertSee('Daun Kemangi 15 gram')
             ->assertSee('Rebus lalu suwir ayam')
             ->assertSee('+ Tambahkan ke Menu');
     }
@@ -419,6 +425,7 @@ class CuanJujurChatTest extends TestCase
                                         'instructions' => '1. Ungkep ayam dengan air kelapa. 2. Goreng sebentar.',
                                         'items' => [
                                             ['ingredient_id' => $ayamId, 'name' => 'Ayam', 'qty' => 120],
+                                            ['name' => 'Daun Kemangi', 'unit' => 'gram', 'unit_price' => 30, 'qty' => 15],
                                         ],
                                     ],
                                 ],

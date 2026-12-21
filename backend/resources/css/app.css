@@ -2,8 +2,78 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    /* Typography */
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-headline: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-title: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* PAK-AI Brand & Surface Tokens */
+    --color-emerald-teal: #0F766E;
+    --color-emerald-teal-hover: #115E59;
+    --color-warm-amber: #F59E0B;
+    --color-warm-orange: #EA580C;
+    --color-ai-indigo: #6366F1;
+    --color-indigo-deep: #312E81;
+    --color-canvas-offwhite: #F8FAFC;
+    --color-surface-white: #FFFFFF;
+    --color-slate-dark: #0F172A;
+    --color-slate-body: #475569;
+    --color-border-crisp: #E2E8F0;
+
+    --color-primary-tint: #F2FFFC;
+    --color-primary-soft: #E8F3F0;
+    --color-secondary-tint: #FFEDE7;
+    --color-amber-tint: #FEF3C7;
+    --color-tertiary-tint: #F2EFFF;
+    --color-tertiary-border: #E1E0FF;
+    --color-error: #BA1A1A;
+    --color-error-tint: #FFEDEA;
+
+    /* Semantic Light Surface Tokens */
+    --color-light-primary: #0F766E;
+    --color-light-on-primary: #FFFFFF;
+    --color-light-primary-container: #E8F3F0;
+    --color-light-on-primary-container: #003733;
+    --color-light-secondary: #F59E0B;
+    --color-light-on-secondary: #0F172A;
+    --color-light-secondary-container: #FFEDE7;
+    --color-light-on-secondary-container: #7F2B00;
+    --color-light-tertiary: #494BD6;
+    --color-light-on-tertiary: #FFFFFF;
+    --color-light-tertiary-container: #F2EFFF;
+    --color-light-on-tertiary-container: #1000A9;
+    --color-light-surface: #FFFFFF;
+    --color-light-on-surface: #0F172A;
+    --color-light-surface-variant: #F8FAFC;
+    --color-light-on-surface-variant: #475569;
+    --color-light-outline: #E2E8F0;
+    --color-light-outline-variant: #CBD5E1;
+    --color-light-error: #BA1A1A;
+    --color-light-on-error: #FFFFFF;
+    --color-light-error-container: #FFEDEA;
+    --color-light-on-error-container: #690005;
+}
+
+.material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+}
+
+[hidden] {
+    display: none !important;
 }

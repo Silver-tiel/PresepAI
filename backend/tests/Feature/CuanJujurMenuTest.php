@@ -173,7 +173,7 @@ class CuanJujurMenuTest extends TestCase
             ->assertSee('data-tab-btn="menu"', false)
             ->assertSee('data-tab-btn="bahan"', false)
             ->assertSee('data-tab-btn="chat"', false)
-            ->assertSee('data-tab-btn="usulan"', false)
+            ->assertSee('Riwayat Rekomendasi &amp; Usulan AI', false)
             ->assertSee('Margin Aktual vs Target (%)');
     }
 

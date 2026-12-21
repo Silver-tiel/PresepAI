@@ -60,7 +60,7 @@ class AgentGuardrailsTest extends TestCase
         $log = DB::table('cj_chat_logs')->latest('id')->first();
         $this->assertNotNull($log);
         $this->assertSame('Bagaimana margin menu sekarang?', $log->question);
-        $this->assertStringContainsString('Potongan aplikasi:', (string) $log->context_snapshot);
+        $this->assertStringContainsString('tanpa potongan/komisi aplikasi 0%', (string) $log->context_snapshot);
 
         $this->from('/cuanjujur')
             ->post("/cuanjujur/chat/{$log->id}/feedback", ['feedback' => 'up'])
